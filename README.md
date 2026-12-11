@@ -11,17 +11,19 @@ A complete Neovim 0.12 configuration built around a small, conventional plugin s
 - Telescope search, Git signs, lualine, and which-key;
 - Fugitive for Git commands, with Rhubarb for GitHub and GitHub Enterprise links;
 - Octo for GitHub pull requests and review threads inside Neovim;
+- CSpell and Vale prose checks, in British English, for projects that configure them;
 - one language registry at `lua/config/languages.lua`.
 
 ## Requirements
 
 - Neovim **0.12 or newer**;
-- Git;
+- Git **2.49 or newer**, because tree-sitter-manager installs parsers with `git clone --revision` and its fallback for older Git fails;
 - `curl` or `wget`, `unzip`, GNU `tar`, and `gzip` for Mason;
 - a C compiler and the `tree-sitter` CLI for parser installation;
 - Node.js and npm for language servers implemented in JavaScript;
 - `ripgrep` for Telescope live grep;
 - the GitHub CLI (`gh`), logged in to each GitHub host you use, for Octo;
+- the `vale` CLI, if you use Vale style checks (see [Prose checks](#prose-checks));
 - `fd` is recommended for faster file search;
 - a clipboard provider such as `wl-clipboard` or `xclip` is optional.
 
@@ -30,6 +32,14 @@ A Nerd Font is optional. This config deliberately uses plain-text diagnostic and
 ## Ubuntu 24.04 and 26.04
 
 Ubuntu 24.04 ships Neovim 0.9.5, and Ubuntu 26.04 ships Neovim 0.11.6. Both are older than this config's required Neovim 0.12, so use the included pinned installer rather than `apt install neovim`.
+
+Ubuntu 24.04's Git (2.43) is also too old for tree-sitter-manager's parser installs. Check `git --version`; if it's older than 2.49, install a current Git from the Git maintainers' PPA:
+
+```bash
+sudo add-apt-repository ppa:git-core/ppa
+sudo apt update
+sudo apt install -y git
+```
 
 Install prerequisites:
 
@@ -159,6 +169,14 @@ Restart Neovim. Mason installs `zls`, Neovim configures and enables it, and Tree
 
 Use canonical Neovim LSP configuration names from `:help lspconfig-all`, such as `clangd`, `lua_ls`, and `rust_analyzer`. Mason-lspconfig translates those names to Mason package names.
 
+## Prose checks
+
+These checks only switch on in projects that ask for them, such as a blog with a CSpell config and a `.vale.ini`.
+
+- **Spelling:** Markdown and YAML files in a project with a CSpell config (`.cspell.yaml`, `cspell.json` and so on) are checked by nvim-lint. It uses the project's own CSpell from `node_modules`, so run `npm install` in the project first; a global `cspell` is the fallback. Checks run when a file opens or is saved and when you leave insert mode. In those Markdown buffers Neovim's own spell checking is off, and `zg` adds the word under the cursor to the project's `.cspell/project-words.txt`.
+- **Style:** Markdown in a project with a `.vale.ini` gets Vale alerts, updated as you type, from `vale_ls`, which Mason installs. It needs the `vale` CLI on `PATH`, and `vale sync` run once in the project.
+- **Everywhere else:** Markdown and commit messages use Neovim's built-in spell checking with `spelllang=en_gb`.
+
 ## Useful commands
 
 | Command | Purpose |
@@ -193,6 +211,7 @@ Use canonical Neovim LSP configuration names from `:help lspconfig-all`, such as
 | `<leader>ca` | Code action |
 | `<leader>lf` | LSP formatting |
 | `[d` / `]d` | Previous/next diagnostic |
+| `zg` | In a CSpell project's Markdown or YAML: add the word to `.cspell/project-words.txt` |
 | `<leader>gs` | Git status (Fugitive) |
 | `<leader>gd` | Diff the current file against the index |
 | `<leader>go` | Open the current line, or visual selection, on GitHub |

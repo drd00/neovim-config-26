@@ -127,6 +127,25 @@ M.languages = {
       dockerls = {},
     },
   },
+
+  git = {
+    -- Commit messages, interactive rebases, diffs and Git config. Installed up
+    -- front so `git commit` and `git rebase -i` open with their parsers ready.
+    parsers = { "gitcommit", "git_rebase", "diff", "git_config" },
+  },
+
+  prose = {
+    -- Vale style checks for Markdown, only in projects that have a .vale.ini.
+    -- Needs the `vale` CLI on PATH. Spelling (CSpell) is set up separately in
+    -- lua/plugins/lint.lua, because CSpell has no maintained language server.
+    servers = {
+      vale_ls = {
+        filetypes = { "markdown" },
+        root_markers = { ".vale.ini" },
+        workspace_required = true,
+      },
+    },
+  },
 }
 
 local function sorted_keys(values)

@@ -28,6 +28,9 @@ opt.splitright = true
 opt.wrap = false
 opt.confirm = true
 
+-- British English for Neovim's built-in spell checking (commit messages, Markdown)
+opt.spelllang = { "en_gb" }
+
 opt.undofile = true
 opt.swapfile = false
 opt.backup = false

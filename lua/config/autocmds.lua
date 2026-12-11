@@ -38,8 +38,12 @@ vim.api.nvim_create_autocmd("FileType", {
 vim.api.nvim_create_autocmd("FileType", {
   group = group,
   pattern = { "gitcommit", "markdown" },
-  callback = function()
+  callback = function(args)
     vim.opt_local.wrap = true
-    vim.opt_local.spell = true
+    -- Markdown in a project with a CSpell config is checked by CSpell instead
+    -- (lua/plugins/lint.lua); Neovim's checker would duplicate it.
+    local cspell_project = args.match == "markdown"
+      and require("config.prose").cspell_root(args.buf)
+    vim.opt_local.spell = not cspell_project
   end,
 })
